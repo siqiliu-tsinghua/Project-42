@@ -98,11 +98,14 @@ example : ⌊Real.pi * (10 : ℝ) ^ (999999911 : ℕ)⌋ % 100 = 42 :=
 令 $A_q=\arctan(1/q)$。由 mathlib 的 [Machin 公式](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Arctan.html#Real.four_mul_arctan_inv_5_sub_arctan_inv_239) 和[反正切幂级数](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Complex/Arctan.html#Real.hasSum_arctan) 得
 
 $$
-\pi=16A_5-4A_{239},\qquad
+\pi=16A_5-4A_{239},
+$$
+
+$$
 S_q(m)=\sum_{k=0}^{m-1}\frac{(-1)^k}{(2k+1)q^{2k+1}}.
 $$
 
-取偶数 $m$。由交错级数的余项界，$S_q(m)\le A_q\le S_q(m+1)$。设保护位数为 $g$，$G=10^g$，$M=10^N G$。每支选取偶数项数 $m_q$，由 Lean 检查 $q^{2m_q+1}\ge M$，使缩放后的截断误差至多为 1。主实例默认 $g=12$。
+取偶数 $m$，由交错级数的余项界可得 $S_q(m)\le A_q\le S_q(m+1)$。设保护位数为 $g$，令 $G=10^g$ 和 $M=10^N G$。每支选取偶数项数 $m_q$，由 Lean 检查 $q^{2m_q+1}\ge M$，使缩放后的截断误差至多为 1。主实例默认 $g=12$。
 
 | $q$ | 项数 $m_q$ | 首个省略项的指数 $2m_q+1$ | 段数 |
 | ---: | ---: | ---: | ---: |
@@ -115,13 +118,16 @@ $$
 
 $$
 \frac{T}{H}=\sum_{j=0}^{b-a-1}\frac{(-1)^j}{(2(a+j)+1)q^{2j+1}},
-\qquad \frac{P}{H}=(-q^{-2})^{b-a}.
+$$
+
+$$
+\frac{P}{H}=(-q^{-2})^{b-a}.
 $$
 
 第 $k$ 项的叶子取 $(q,-(2k+1),(2k+1)q^2)$。合并相邻的左右子树时，父节点为
 
 $$
-(T_LH_R+P_LT_R,\;P_LP_R,\;H_LH_R).
+(T_LH_R+P_LT_R,\quad P_LP_R,\quad H_LH_R).
 $$
 
 从尾段向首段递推，初值 $y=0$。每段执行
@@ -144,7 +150,7 @@ $$
 
 ### 大整数限制
 
-主实例仅存储 $M$ 就需要约 396 MiB。若合并整支级数，$q=5$ 分支的 $MT$ 估计需要 3.19 GiB。分段后，单项分母因子至多占 45 比特，故每段的 $H$ 至多占 $45\times 2^{24}$ 比特。由 $0\le T,P\le H$、$0\le y\le M$ 和 $10^3<2^{10}$ 可得
+主实例仅存储 $M$ 就需要约 396 MiB。若一次合并 $q=5$ 分支的所有项，乘积 $MT$ 估计需要 3.19 GiB。分段后，单项分母因子至多占 45 比特，故每段的 $H$ 至多占 $45\times 2^{24}$ 比特。结合 $0\le T,P\le H$ 和 $0\le y\le M$，再用 $10^3<2^{10}$ 可得
 
 $$
 MT+Py\le 2MH<2^{4{,}088{,}307{,}801}.
